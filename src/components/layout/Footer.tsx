@@ -96,13 +96,10 @@ export default function Footer() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between
+      <div className="flex flex-col sm:flex-row items-center justify-center
                       px-5 sm:px-8 lg:px-16 py-4 sm:py-5 gap-2 sm:gap-3">
-        <p className="text-[0.65rem] sm:text-[0.68rem] text-silver-dark tracking-wide text-center sm:text-left">
+        <p className="text-[0.65rem] sm:text-[0.68rem] text-silver-dark tracking-wide text-center">
           © {new Date().getFullYear()} King Chemical Industries. All rights reserved.
-        </p>
-        <p className="text-[0.65rem] sm:text-[0.68rem] text-silver-dark tracking-wide text-center sm:text-right">
-          Plot No. 827/3, GIDC Estate, Jhagadia, Dist. Bharuch, Gujarat 393110
         </p>
       </div>
     </footer>
