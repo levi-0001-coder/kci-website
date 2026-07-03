@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Custom Properties ─────────────────────────────────────────────────── */
+:root {
+  --font-jost:      'Jost', system-ui, sans-serif;
+  --font-cormorant: 'Cormorant Garamond', Georgia, serif;
+  /* Safe area insets for notched phones */
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left, 0px);
+  --safe-right:  env(safe-area-inset-right, 0px);
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Prevent text size adjust on orientation change */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-warm-white text-dark font-sans font-bold overflow-x-hidden;
+    /* Bottom safe area padding for iOS home indicator */
+    padding-bottom: var(--safe-bottom);
+  }
+
+  :where(body, body *) {
+    font-weight: 700 !important;
+  }
+
+  * {
+    @apply box-border;
+    /* Smoother tap highlight on mobile */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Remove default outline, add accessible one */
+  :focus-visible {
+    outline: 2px solid #629BB5;
+    outline-offset: 2px;
+  }
+
+  img, video, canvas {
+    max-width: 100%;
+  }
+}
+
+/* ── Typography Components ─────────────────────────────────────────────── */
+@layer components {
+  .section-tag {
+    @apply text-[0.65rem] sm:text-[0.68rem] tracking-[0.22em] uppercase text-gold font-medium
+           flex items-center gap-3;
+  }
+
+  .section-tag::before {
+    content: '';
+    @apply block w-6 sm:w-8 h-px bg-gold shrink-0;
+  }
+
+  .section-title {
+    @apply font-display text-[2rem] sm:text-[2.4rem] lg:text-[2.8rem] font-light
+           leading-[1.1] text-dark;
+  }
+
+  .section-body {
+    @apply text-[0.83rem] sm:text-[0.9rem] leading-[1.85] text-text-muted;
+  }
+
+  /* ── Buttons ──────────────────────────────────────────────────────────── */
+  .btn-primary {
+    @apply inline-block text-[0.68rem] sm:text-[0.72rem] tracking-[0.14em] uppercase
+           font-medium bg-dark text-warm-white px-6 sm:px-8 py-3 sm:py-3.5
+           transition-colors duration-200 hover:bg-charcoal
+           /* Mobile: full tap area */
+           min-h-[44px] flex items-center justify-center;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 text-[0.68rem] sm:text-[0.72rem] tracking-[0.14em]
+           uppercase font-normal text-charcoal transition-colors duration-200
+           hover:text-gold after:content-['→'] after:transition-transform
+           hover:after:translate-x-1 min-h-[44px];
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center
+           text-[0.68rem] sm:text-[0.72rem] tracking-[0.12em] uppercase font-normal
+           text-dark border border-charcoal px-5 sm:px-6 py-2 sm:py-2.5
+           transition-all duration-200 hover:bg-dark hover:text-warm-white
+           min-h-[44px];
+  }
+}
+
+/* ── Lenis Smooth Scroll ───────────────────────────────────────────────── */
+html.lenis, html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ── Performance hints ─────────────────────────────────────────────────── */
+.hero-word,
+.hero-stat,
+.hero-eyebrow,
+.hero-body,
+.hero-cta,
+.cap-line {
+  will-change: transform, opacity;
+}
+
+/* ── Page Transition Loading Bar ──────────────────────────────────────── */
+@keyframes loadbar {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
+/* ── Three.js canvas sizing fix ────────────────────────────────────────── */
+canvas {
+  display: block;
+}
+
+/* ── Windowed / multi-task view ────────────────────────────────────────── */
+/* Ensures content doesn't overflow in split-screen mode */
+@media (max-width: 600px) {
+  .section-tag::before {
+    @apply w-5;
+  }
+}
+
+/* ── Viewport height fixes ──────────────────────────────────────────────── */
+/* dvh is the modern standard — fills correctly even with browser chrome showing */
+@supports (height: 100dvh) {
+  .min-h-screen { min-height: 100dvh; }
+}
+
+/* Fallback for older iOS Safari */
+@supports not (height: 100dvh) {
+  .min-h-screen { min-height: -webkit-fill-available; }
+}
