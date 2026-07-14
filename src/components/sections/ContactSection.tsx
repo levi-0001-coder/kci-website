@@ -81,14 +81,14 @@ export default function ContactSection() {
             Factory Location — Jhagadia GIDC, Bharuch
           </p>
           <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14858.96!2d73.012!3d21.619!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395f8b8eda9ee2b9%3A0xb55f91a3a86dcf9e!2sGIDC+Jhagadia!5e0!3m2!1sen!2sin!4v1"
+            src="https://www.google.com/maps?q=827/3,+Jhagadia+GIDC,+Fulwadi,+Gujarat+393110,+India&output=embed"
             width="100%"
             height="200"
             style={{ border: 0, display: 'block' }}
             allowFullScreen
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            title="King Chemical Industries — GIDC Estate Jhagadia, Bharuch"
+            title="King Chemical Industries — Jhagadia GIDC, Fulwadi"
           />
         </div>
 

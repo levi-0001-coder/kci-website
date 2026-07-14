@@ -88,8 +88,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     description:   'GPCB-certified manufacturer specialised in Hydrogenation and Distillation of fine chemicals, pharmaceutical intermediates, and aromatic amines.',
     address: {
       '@type':           'PostalAddress',
-      streetAddress:     'Plot No. 827/3, GIDC Estate, Jhagadia',
-      addressLocality:   'Bharuch',
+      streetAddress:     '827/3, Jhagadia GIDC, Fulwadi',
+      addressLocality:   'Fulwadi',
       addressRegion:     'Gujarat',
       postalCode:        '393110',
       addressCountry:    'IN',
@@ -129,8 +129,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     openingHours:     'Mo-Sa 09:00-18:00',
     address: {
       '@type':         'PostalAddress',
-      streetAddress:   'Plot No. 827/3, GIDC Estate, Jhagadia',
-      addressLocality: 'Bharuch',
+      streetAddress:   '827/3, Jhagadia GIDC, Fulwadi',
+      addressLocality: 'Fulwadi',
       addressRegion:   'Gujarat',
       postalCode:      '393110',
       addressCountry:  'IN',
@@ -180,7 +180,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {
         '@type':          'Question',
         name:             'Where is King Chemical Industries located?',
-        acceptedAnswer:   { '@type': 'Answer', text: 'Our manufacturing facility is at Plot No. 827/3, GIDC Estate, Jhagadia, Dist. Bharuch, Gujarat 393110, India.' },
+        acceptedAnswer:   { '@type': 'Answer', text: 'Our manufacturing facility is at 827/3, Jhagadia GIDC, Fulwadi, Gujarat 393110, India.' },
       },
       {
         '@type':          'Question',
