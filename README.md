@@ -1,4 +1,5 @@
 # King Chemical Industries — Website
+https://kci-website.vercel.app
 
 Production Next.js 14 website for KCI. Built with Three.js, GSAP, Supabase, and Resend.
 
