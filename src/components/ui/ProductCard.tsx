@@ -66,18 +66,18 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       {/* Name */}
       <h3 className="font-display text-[1.05rem] sm:text-[1.15rem] font-light text-dark
-                     leading-snug mb-3 group-hover:text-charcoal transition-colors flex-1">
+                     leading-snug mb-3 min-h-[2.75rem] group-hover:text-charcoal transition-colors">
         {product.name}
       </h3>
 
       {/* Description excerpt */}
       <p className="text-[0.76rem] sm:text-[0.8rem] font-calibri text-text-muted leading-[1.7]
-                    line-clamp-2 mb-5">
+                    line-clamp-2 min-h-[2.75rem] mb-5">
         {product.description}
       </p>
 
       {/* Applications */}
-      <div className="flex flex-wrap gap-1.5 mb-5" aria-label="Applications">
+      <div className="flex flex-wrap content-start items-start gap-1.5 min-h-[3.5rem] mb-5" aria-label="Applications">
         {product.applications.slice(0, 3).map((app) => (
           <span
             key={app}
@@ -90,7 +90,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* CTA line */}
-      <div className="flex items-center justify-between pt-4 border-t border-beige-mid">
+      <div className="mt-auto flex items-center justify-between pt-4 border-t border-beige-mid">
         <span className="text-[0.65rem] tracking-[0.12em] uppercase text-charcoal
                          group-hover:text-dark transition-colors font-medium">
           View specifications
