@@ -1,14 +1,8 @@
-'use client'
-
-import { useEffect }                    from 'react'
 import ScrollReveal                     from '@/components/gsap/ScrollReveal'
-import StaggerReveal                    from '@/components/anime/StaggerReveal'
 import Marquee                          from '@/components/gsap/Marquee'
 import ProductCard                      from '@/components/ui/ProductCard'
-import CardShine                        from '@/components/ui/CardShine'
 import Link                             from 'next/link'
 import { ALL_PRODUCTS }                 from '@/lib/data'
-import { useReducedMotion }             from '@/hooks/useReducedMotion'
 import type { Product }                 from '@/types'
 
 interface Props {
@@ -17,28 +11,6 @@ interface Props {
 }
 
 export default function ProductsSection({ products }: Props) {
-  const reduced = useReducedMotion()
-
-  useEffect(() => {
-    if (reduced || window.innerWidth < 768) return
-    import('gsap').then(({ gsap }) => {
-      document.querySelectorAll<HTMLElement>('.product-tilt').forEach((card) => {
-        card.addEventListener('mousemove', (e: MouseEvent) => {
-          const rect = card.getBoundingClientRect()
-          const x = (e.clientX - rect.left) / rect.width  - 0.5
-          const y = (e.clientY - rect.top)  / rect.height - 0.5
-          gsap.to(card, {
-            rotateX: -y * 7, rotateY: x * 7, scale: 1.015,
-            duration: 0.3, ease: 'power2.out', transformPerspective: 900,
-          })
-        })
-        card.addEventListener('mouseleave', () => {
-          gsap.to(card, { rotateX: 0, rotateY: 0, scale: 1, duration: 0.5, ease: 'elastic.out(1,0.5)' })
-        })
-      })
-    })
-  }, [reduced])
-
   return (
     <section id="products" className="bg-cream py-16 sm:py-20 lg:py-24">
       <div className="px-5 sm:px-8 lg:px-16">
@@ -77,21 +49,12 @@ export default function ProductsSection({ products }: Props) {
 
       <div className="px-5 sm:px-8 lg:px-16">
         {/* Products grid — driven by Supabase (or static fallback) */}
-        <StaggerReveal
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.5px]
-                     bg-beige-mid border border-beige-mid mb-8 sm:mb-10"
-          childSelector=".product-card-reveal"
-          stagger={80}
-          y={30}
-        >
-          {products.map((product) => (
-            <div key={product.id} className="product-card-reveal">
-              <CardShine className="h-full">
-                <ProductCard product={product} />
-              </CardShine>
-            </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.5px]
+                        bg-beige-mid border border-beige-mid mb-8 sm:mb-10">
+          {products.map((product, index) => (
+            <ProductCard key={product.id} product={product} index={index} />
           ))}
-        </StaggerReveal>
+        </div>
 
         {/* All Products accordion — linked to individual product pages */}
         <ScrollReveal>
