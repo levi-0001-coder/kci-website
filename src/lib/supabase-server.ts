@@ -6,13 +6,18 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
  * falls back to ANON_KEY, and returns null when no credentials are set.
  */
 export function createSupabaseServerClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
-  const key =
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').trim()
+  const key = (
     process.env.SUPABASE_SERVICE_ROLE_KEY ??
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
     ''
+  ).trim()
 
-  if (!url || !key) return null
+  // Return null for empty, whitespace-only, or placeholder values
+  // so the static fallback is used in local dev without Supabase configured
+  if (!url || !key || url.includes('your-project') || key === 'your-anon-key') {
+    return null
+  }
 
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },

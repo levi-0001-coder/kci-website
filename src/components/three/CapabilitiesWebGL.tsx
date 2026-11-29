@@ -55,7 +55,7 @@ export default function CapabilitiesWebGL() {
 
         shapes.forEach(({ geo, pos }) => {
           const mesh = new THREE.Mesh(geo, wireMat.clone())
-          mesh.position.set(pos[0], pos[1], pos[2])
+          mesh.position.set(pos[0] ?? 0, pos[1] ?? 0, pos[2] ?? 0)
           scene.add(mesh)
           meshes.push(mesh)
         })
@@ -73,7 +73,9 @@ export default function CapabilitiesWebGL() {
 
         // Handle resize — rebuild with new dimensions
         const ro = new ResizeObserver((entries) => {
-          const { width, height } = entries[0].contentRect
+          const entry0 = entries[0]
+        if (!entry0) return
+        const { width, height } = entry0.contentRect
           if (width === 0 || height === 0) return
           camera.aspect = width / height
           camera.updateProjectionMatrix()
@@ -84,9 +86,13 @@ export default function CapabilitiesWebGL() {
         function animate() {
           animId = requestAnimationFrame(animate)
           shapes.forEach(({ speed }, i) => {
-            meshes[i].rotation.x += speed
-            meshes[i].rotation.y += speed * 0.7
-            meshes[i].position.y = shapes[i].pos[1] + Math.sin(Date.now() * 0.0005 + i) * 0.4
+            const mesh = meshes[i]
+            const shape = shapes[i]
+            if (mesh && shape) {
+              mesh.rotation.x += speed
+              mesh.rotation.y += speed * 0.7
+              mesh.position.y = (shape.pos[1] ?? 0) + Math.sin(Date.now() * 0.0005 + i) * 0.4
+            }
           })
           torus.rotation.z += 0.0006
           camera.position.y = -scrollY * 0.002
@@ -107,7 +113,9 @@ export default function CapabilitiesWebGL() {
 
     // ResizeObserver to get real size after layout
     const ro = new ResizeObserver((entries) => {
-      const { width, height } = entries[0].contentRect
+      const entry0 = entries[0]
+        if (!entry0) return
+        const { width, height } = entry0.contentRect
       if (width === 0 || height === 0) return
       ro.disconnect()
       init(width, height)

@@ -12,7 +12,9 @@ interface StaggerRevealProps {
   y?: number
   duration?: number
 }
-
+// Fail-safe: if animejs fails or is slow to load, force these elements
+ // visible rather than leaving them permanently hidden at opacity: 0.
+const REVEAL_FAILSAFE_MS = 2500
 export default function StaggerReveal({
   children,
   className,
@@ -35,28 +37,48 @@ export default function StaggerReveal({
       el.style.opacity   = '0'
       el.style.transform = `translateY(${y}px)`
     })
+    let cancelled = false
+     let failsafe: number | undefined
+
+     const reveal = () => {
+       if (cancelled) return
+       targets.forEach((el) => {
+         el.style.opacity   = '1'
+         el.style.transform = ''
+       })
+     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return
+        if (!entry?.isIntersecting) return
         observer.disconnect()
 
-        import('animejs').then(({ default: anime }) => {
-          anime({
-            targets,
-            opacity:          1,
-            translateY:       0,
-            duration,
-            delay:            anime.stagger(stagger, { start: delay }),
-            easing:           'easeOutExpo',
-          })
-        })
+      failsafe = window.setTimeout(reveal, REVEAL_FAILSAFE_MS)
+
+         import('animejs')
+           .then(({ default: anime }) => {
+             if (cancelled) return
+             window.clearTimeout(failsafe)
+             anime({
+               targets, opacity: 1, translateY: 0, duration,
+               delay: anime.stagger(stagger, { start: delay }),
+               easing: 'easeOutExpo',
+             })
+           })
+           .catch(() => {
+             window.clearTimeout(failsafe)
+             reveal()
+           })  
       },
       { threshold: 0.1 }
     )
 
     observer.observe(container)
-    return () => observer.disconnect()
+    return () => {
+       cancelled = true
+       observer.disconnect()
+       window.clearTimeout(failsafe)
+     }
   }, [childSelector, delay, duration, reduced, stagger, y])
 
   return (

@@ -22,27 +22,56 @@ export default function HeroSection() {
 
   useEffect(() => {
     if (reduced) return
-    import('gsap').then(({ gsap }) => {
-      import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
-        gsap.registerPlugin(ScrollTrigger)
 
-        const tl = gsap.timeline({ delay: 0.2 })
-        tl.fromTo('.hero-eyebrow', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' })
-          .fromTo('.hero-word',    { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: 'power3.out', stagger: 0.08 }, '-=0.4')
-          .fromTo('.hero-body',    { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' }, '-=0.5')
-          .fromTo('.hero-cta',     { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', stagger: 0.1 }, '-=0.4')
-          .fromTo('.hero-stat',    { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.12 }, '-=0.8')
+    let cancelled = false
+    const heroEl = document.getElementById('hero')
+    const revealSelector = '.hero-eyebrow, .hero-word, .hero-body, .hero-cta, .hero-stat'
 
-        // Scroll parallax on content
-        ScrollTrigger.create({
-          trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 1,
-          onUpdate: (self) => {
-            if (contentRef.current)
-              gsap.set(contentRef.current, { y: self.progress * 60, opacity: 1 - self.progress * 0.5 })
-          },
+    // Fail-safe: this whole section is opacity:0 until GSAP runs. If the
+    // chunk fails or is slow to load, force everything visible instead of
+    // leaving the hero (and effectively the whole above-the-fold page)
+    // permanently blank.
+    const failsafe = window.setTimeout(() => {
+      if (cancelled || !heroEl) return
+      heroEl.querySelectorAll<HTMLElement>(revealSelector).forEach((el) => { el.style.opacity = '1' })
+    }, 2500)
+
+    import('gsap')
+      .then(({ gsap }) =>
+        import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
+          if (cancelled) return
+          gsap.registerPlugin(ScrollTrigger)
+
+          const tl = gsap.timeline({ delay: 0.2 })
+          tl.fromTo('.hero-eyebrow', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' })
+            .fromTo('.hero-word',    { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: 'power3.out', stagger: 0.08 }, '-=0.4')
+            .fromTo('.hero-body',    { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' }, '-=0.5')
+            .fromTo('.hero-cta',     { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', stagger: 0.1 }, '-=0.4')
+            .fromTo('.hero-stat',    { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.12 }, '-=0.8')
+
+          // Scroll parallax on content
+          ScrollTrigger.create({
+            trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 1,
+            onUpdate: (self) => {
+              if (contentRef.current)
+                gsap.set(contentRef.current, { y: self.progress * 60, opacity: 1 - self.progress * 0.5 })
+            },
+          })
+
+          window.clearTimeout(failsafe)
         })
+      )
+      .catch(() => {
+        // gsap (or ScrollTrigger) failed to load — reveal immediately.
+        window.clearTimeout(failsafe)
+        if (cancelled || !heroEl) return
+        heroEl.querySelectorAll<HTMLElement>(revealSelector).forEach((el) => { el.style.opacity = '1' })
       })
-    })
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(failsafe)
+    }
   }, [reduced])
 
   const titleLines: { text: string; italic?: boolean }[] = [
@@ -54,15 +83,20 @@ export default function HeroSection() {
   return (
     <section
       id="hero"
+      aria-label="King Chemical Industries — Hydrogenation and Distillation specialists"
       className="min-h-[100dvh] grid grid-cols-1 lg:grid-cols-2
                  items-center px-5 sm:px-8 lg:px-16
                  pt-[calc(60px+1.5rem)] sm:pt-[calc(68px+2rem)] lg:pt-[72px]
                  pb-12 sm:pb-16 lg:pb-0 relative overflow-hidden"
       style={{
+        // Fallback color shows if /hero-refinery.png is missing (see SETUP.md)
+        // so the section still reads as an intentional dark hero, not a broken image.
+        backgroundColor: '#0A0A0A',
         backgroundImage: 'url(/hero-refinery.png)',
         backgroundSize: 'cover',
         backgroundPosition: 'center right',
-        backgroundAttachment: 'fixed',
+        // NOTE: backgroundAttachment:'fixed' disabled — kills GPU compositing
+        // on mobile and causes jank/CLS. Parallax is handled via GSAP ScrollTrigger.
       }}
     >
       <HeroParticles />
@@ -85,7 +119,7 @@ export default function HeroSection() {
               {line.text.split(' ').map((word, wi) => (
                 <span
                   key={wi}
-                  className={`hero-word inline-block mr-[0.22em] ${line.italic ? 'text-gold' : ''}`}
+                  className={`hero-word inline-block mr-[0.22em] ${line.italic ? 'text-gold-light' : ''}`}
                   style={{ opacity: 0 }}
                 >
                   {word}
@@ -112,8 +146,8 @@ export default function HeroSection() {
              style={{ opacity: 0 }}>View Products</a>
           <a href="#contact"  className={
             scrolled
-              ? 'hero-cta btn-ghost text-[0.68rem] sm:text-[0.72rem] text-charcoal hover:text-gold'
-              : 'hero-cta btn-ghost text-[0.68rem] sm:text-[0.72rem] text-cream hover:text-gold'
+              ? 'hero-cta btn-ghost text-[0.68rem] sm:text-[0.72rem] text-charcoal hover:text-dark'
+              : 'hero-cta btn-ghost text-[0.68rem] sm:text-[0.72rem] text-cream hover:text-warm-white'
           }
              style={{ opacity: 0 }}>Request a Quote</a>
         </div>

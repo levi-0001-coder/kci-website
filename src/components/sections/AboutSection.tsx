@@ -57,7 +57,7 @@ export default function AboutSection() {
         {/* ISO badge */}
         <div className="absolute bottom-0 right-0 w-[150px] sm:w-[190px] h-[110px] sm:h-[140px]
                         bg-dark flex flex-col justify-center px-4 sm:px-6">
-          <p className="font-display text-[1.5rem] sm:text-[1.9rem] font-light text-gold-light leading-none">GPCB</p>
+          <p className="font-display text-[1.5rem] sm:text-[1.9rem] font-light text-cream leading-none">GPCB</p>
           <span className="text-[0.55rem] sm:text-[0.6rem] tracking-[0.16em] uppercase text-silver mt-1 block">CCA Certified</span>
           <span className="text-[0.52rem] sm:text-[0.55rem] text-silver-dark mt-0.5">Valid till 31/08/2028</span>
         </div>
@@ -71,7 +71,7 @@ export default function AboutSection() {
         {/* Vision card — hidden on very small screens */}
         <div className="hidden sm:block absolute top-[4.5rem] left-5 sm:left-8 right-16 sm:right-20
                         bg-warm-white/90 backdrop-blur-sm border border-beige-mid px-3 sm:px-4 py-2 sm:py-3">
-          <p className="text-[0.6rem] sm:text-[0.65rem] tracking-[0.1em] uppercase text-gold font-medium mb-1">Vision</p>
+          <p className="text-[0.6rem] sm:text-[0.65rem] tracking-[0.1em] uppercase text-silver-dark font-medium mb-1">Vision</p>
           <p className="text-[0.72rem] sm:text-[0.8rem] font-calibri text-charcoal leading-relaxed line-clamp-2">{COMPANY.vision}</p>
         </div>
       </div>

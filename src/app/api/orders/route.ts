@@ -1,8 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { insertOrder, updateOrderStatus, type OrderStatus } from '@/lib/db/orders'
+import { logger } from '@/lib/logger'
 
-// ── POST /api/orders — create a new purchase order ────────────────────────
+function isAuthorized(req: NextRequest): boolean {
+  const apiKey = process.env.ORDERS_API_KEY
+  if (!apiKey) return false
+  const authHeader = req.headers.get('Authorization')
+  if (!authHeader?.startsWith('Bearer ')) return false
+  const provided = authHeader.slice(7)
+  if (provided.length !== apiKey.length) return false
+  let mismatch = 0
+  for (let i = 0; i < apiKey.length; i++) {
+    mismatch |= provided.charCodeAt(i) ^ apiKey.charCodeAt(i)
+  }
+  return mismatch === 0
+}
+
 export async function POST(req: NextRequest) {
+  if (!isAuthorized(req)) {
+    logger.warn({ event: 'order.auth_failed', method: 'POST' })
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   let body: {
     enquiry_id?:  string
     product:      string
@@ -24,23 +43,28 @@ export async function POST(req: NextRequest) {
   }
 
   const { id, error } = await insertOrder({
-    enquiry_id,
+    ...(enquiry_id ? { enquiry_id } : {}),
     product:     product.trim(),
     quantity:    quantity.trim(),
-    total_value: total_value?.trim(),
-    notes:       notes?.trim(),
+    ...(total_value?.trim() ? { total_value: total_value.trim() } : {}),
+    ...(notes?.trim()       ? { notes: notes.trim() }             : {}),
   })
 
   if (error) {
-    console.error('[KCI Orders] Insert failed:', error)
-    return NextResponse.json({ error }, { status: 500 })
+    logger.error({ event: 'order.create_failed', product: product.trim(), error: new Error(String(error)) })
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 
+  logger.info({ event: 'order.created', id, product: product.trim(), quantity: quantity.trim() })
   return NextResponse.json({ success: true, id }, { status: 201 })
 }
 
-// ── PATCH /api/orders — update order status ───────────────────────────────
 export async function PATCH(req: NextRequest) {
+  if (!isAuthorized(req)) {
+    logger.warn({ event: 'order.auth_failed', method: 'PATCH' })
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   let body: { id: string; status: OrderStatus }
 
   try {
@@ -68,9 +92,10 @@ export async function PATCH(req: NextRequest) {
   const { error } = await updateOrderStatus(id, status)
 
   if (error) {
-    console.error('[KCI Orders] Update failed:', error)
-    return NextResponse.json({ error }, { status: 500 })
+    logger.error({ event: 'order.update_failed', id, status, error: new Error(String(error)) })
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 
+  logger.info({ event: 'order.updated', id, status })
   return NextResponse.json({ success: true })
 }

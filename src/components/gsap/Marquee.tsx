@@ -55,8 +55,8 @@ export default function Marquee({ items, speed = 40, direction = 'left', classNa
           <span key={i} className="inline-flex items-center gap-3 sm:gap-4 px-4 sm:px-6
                                     text-[0.6rem] sm:text-[0.65rem] tracking-[0.18em] sm:tracking-[0.2em]
                                     uppercase text-silver-dark shrink-0 cursor-default
-                                    hover:text-gold transition-colors">
-            <span className="text-gold text-[0.5rem]">◆</span>
+                                    hover:text-dark transition-colors">
+            <span className="text-gold text-[0.5rem]" aria-hidden="true">◆</span>
             {item}
           </span>
         ))}

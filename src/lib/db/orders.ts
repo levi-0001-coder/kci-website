@@ -1,14 +1,5 @@
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-export interface OrderInsert {
-  enquiry_id?:  string        // FK to enquiries.id — optional
-  product:      string
-  quantity:     string
-  total_value?: string
-  notes?:       string
-}
-
 export type OrderStatus =
   | 'confirmed'
   | 'processing'
@@ -17,54 +8,62 @@ export type OrderStatus =
   | 'completed'
   | 'cancelled'
 
+export interface OrderInsert {
+  enquiry_id?:  string
+  product:      string
+  quantity:     string
+  total_value?: string
+  notes?:       string
+}
+
 export interface OrderResult {
   id?:    string
   error?: string
 }
 
-// ── insertOrder ────────────────────────────────────────────────────────────────
-/**
- * Creates a new purchase order row in Supabase.
- * Optionally linked to an existing enquiry via `enquiry_id`.
- */
 export async function insertOrder(data: OrderInsert): Promise<OrderResult> {
   const supabase = createSupabaseServerClient()
   if (!supabase) return { error: 'Supabase not configured' }
 
-  try {
-    const { data: row, error } = await supabase
-      .from('purchase_orders')
-      .insert({ ...data, status: 'confirmed' as OrderStatus })
-      .select('id')
-      .single()
-
-    if (error) return { error: error.message }
-    return { id: row?.id as string }
-  } catch (e) {
-    return { error: String(e) }
+  const row = {
+    enquiry_id:  data.enquiry_id ?? null,
+    product:     data.product.slice(0, 200),
+    quantity:    data.quantity.slice(0, 120),
+    total_value: data.total_value?.slice(0, 100) ?? null,
+    notes:       data.notes?.slice(0, 2000)       ?? null,
+    status:      'confirmed' as OrderStatus,
   }
+
+  const { data: result, error } = await supabase
+    .from('purchase_orders')
+    .insert(row)
+    .select('id')
+    .single()
+
+  if (error) {
+    console.error('[KCI DB] insertOrder() failed:', error.message, error.code)
+    return { error: error.message }
+  }
+
+  return { id: result.id }
 }
 
-// ── updateOrderStatus ──────────────────────────────────────────────────────────
-/**
- * Advances the status of a purchase order through the fulfilment pipeline.
- */
 export async function updateOrderStatus(
-  id: string,
+  id:     string,
   status: OrderStatus,
 ): Promise<{ error?: string }> {
   const supabase = createSupabaseServerClient()
   if (!supabase) return { error: 'Supabase not configured' }
 
-  try {
-    const { error } = await supabase
-      .from('purchase_orders')
-      .update({ status })
-      .eq('id', id)
+  const { error } = await supabase
+    .from('purchase_orders')
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq('id', id)
 
-    if (error) return { error: error.message }
-    return {}
-  } catch (e) {
-    return { error: String(e) }
+  if (error) {
+    console.error('[KCI DB] updateOrderStatus() failed:', error.message)
+    return { error: error.message }
   }
+
+  return {}
 }

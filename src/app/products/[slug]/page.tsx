@@ -6,7 +6,7 @@ import { getAllProducts, getProductBySlug } from '@/lib/db/products'
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://www.kingchemicalindustries.com'
 
-interface Props { params: { slug: string } }
+interface Props { params: Promise<{ slug: string }> | { slug: string } }
 
 // ── generateStaticParams ─────────────────────────────────────────────────────
 // At build time: fetches from Supabase (falls back to static data if not configured)
@@ -17,7 +17,8 @@ export async function generateStaticParams() {
 
 // ── generateMetadata ─────────────────────────────────────────────────────────
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await getProductBySlug(params.slug)
+  const { slug } = await Promise.resolve(params)
+  const product = await getProductBySlug(slug)
   if (!product) return { title: 'Product Not Found' }
 
   const title       = `${product.name} Manufacturer & Supplier — CAS ${product.cas} | King Chemical Industries`
@@ -63,8 +64,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // ── ProductPage ──────────────────────────────────────────────────────────────
 export default async function ProductPage({ params }: Props) {
+  const { slug } = await Promise.resolve(params)
   const [product, allProducts] = await Promise.all([
-    getProductBySlug(params.slug),
+    getProductBySlug(slug),
     getAllProducts(),
   ])
 
@@ -154,9 +156,9 @@ export default async function ProductPage({ params }: Props) {
       <div className="bg-dark border-b border-white/[0.06]">
         <div className="px-5 sm:px-8 lg:px-16 h-[60px] sm:h-[68px] lg:h-[72px] flex items-center justify-between">
           <Link href="/" className="font-display text-[0.95rem] sm:text-[1.05rem] font-medium tracking-[0.1em] uppercase text-cream">
-            King <span className="text-gold">Chemical</span> Industries
+            King <span className="text-gold-light">Chemical</span> Industries
           </Link>
-          <Link href="/#products" className="text-[0.68rem] sm:text-[0.7rem] tracking-[0.14em] uppercase text-silver-dark hover:text-gold transition-colors">
+          <Link href="/#products" className="text-[0.68rem] sm:text-[0.7rem] tracking-[0.14em] uppercase text-silver-dark hover:text-cream transition-colors">
             ← All Products
           </Link>
         </div>
@@ -165,9 +167,9 @@ export default async function ProductPage({ params }: Props) {
       {/* ── Breadcrumb ── */}
       <div className="bg-dark border-b border-white/[0.04] px-5 sm:px-8 lg:px-16 py-2">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[0.6rem] tracking-[0.12em] uppercase text-silver-dark">
-          <Link href="/" className="hover:text-gold transition-colors">Home</Link>
+          <Link href="/" className="hover:text-cream transition-colors">Home</Link>
           <span>/</span>
-          <Link href="/#products" className="hover:text-gold transition-colors">Products</Link>
+          <Link href="/#products" className="hover:text-cream transition-colors">Products</Link>
           <span>/</span>
           <span className="text-silver">{product.name}</span>
         </nav>
@@ -180,7 +182,7 @@ export default async function ProductPage({ params }: Props) {
             <span className="text-[0.58rem] sm:text-[0.62rem] tracking-[0.16em] uppercase text-silver-dark border border-white/10 px-3 py-1">
               CAS {product.cas}
             </span>
-            <span className="text-[0.58rem] sm:text-[0.62rem] tracking-[0.16em] uppercase text-gold border border-gold/30 px-3 py-1">
+            <span className="text-[0.58rem] sm:text-[0.62rem] tracking-[0.16em] uppercase text-cream/80 border border-cream/20 px-3 py-1">
               {product.grade}
             </span>
             <span className="text-[0.58rem] sm:text-[0.62rem] tracking-[0.16em] uppercase text-silver-dark border border-white/10 px-3 py-1">
@@ -310,7 +312,7 @@ export default async function ProductPage({ params }: Props) {
                 <details key={q} className="border border-beige-mid bg-cream group">
                   <summary className="flex items-center justify-between px-5 py-4 cursor-pointer
                                       text-[0.78rem] sm:text-[0.82rem] text-dark font-medium
-                                      hover:text-gold transition-colors list-none">
+                                      hover:text-dark transition-colors list-none">
                     {q}
                     <span className="text-silver-dark ml-4 shrink-0 group-open:rotate-180 transition-transform">↓</span>
                   </summary>
@@ -324,7 +326,7 @@ export default async function ProductPage({ params }: Props) {
         {/* Right — Sidebar */}
         <div className="space-y-5 sm:space-y-6">
           <div className="bg-dark p-5 sm:p-6">
-            <p className="text-[0.6rem] sm:text-[0.62rem] tracking-[0.18em] uppercase text-gold mb-3">
+            <p className="text-[0.6rem] sm:text-[0.62rem] tracking-[0.18em] uppercase text-silver-dark mb-3">
               Request This Product
             </p>
             <p className="text-[0.78rem] sm:text-[0.8rem] text-silver-dark leading-relaxed mb-5">
@@ -335,13 +337,13 @@ export default async function ProductPage({ params }: Props) {
             </a>
             <a href={`mailto:${COMPANY.email}?subject=Enquiry: ${product.name} (CAS ${product.cas})`}
                className="block text-center text-[0.68rem] sm:text-[0.7rem] tracking-[0.12em] uppercase
-                          text-silver border border-white/10 py-3 hover:border-gold hover:text-gold
+                          text-silver border border-white/10 py-3 hover:border-cream hover:text-cream
                           transition-colors min-h-[44px] flex items-center justify-center">
               Email Directly
             </a>
             <div className="mt-4 pt-4 border-t border-white/[0.08]">
               <p className="text-[0.62rem] sm:text-[0.65rem] text-silver-dark">
-                📞 {COMPANY.phone}<br />
+                <span className="inline-flex items-center gap-2"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.37 2 2 0 0 1 3.59 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.56a16 16 0 0 0 6.29 6.29l.87-.87a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>{COMPANY.phone}</span><br />
                 <span className="text-[0.58rem] sm:text-[0.6rem]">Also on WhatsApp</span>
               </p>
             </div>
@@ -354,7 +356,7 @@ export default async function ProductPage({ params }: Props) {
             <ul className="space-y-2.5">
               {['Certificate of Analysis (CoA)', 'Material Safety Data Sheet (MSDS)', 'Batch-level purity testing', 'Compliant export documentation', 'IEC-certified shipping'].map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-[0.73rem] sm:text-[0.75rem] text-text-muted">
-                  <span className="text-gold mt-0.5 shrink-0">✓</span>{item}
+                  <span className="text-gold mt-0.5 shrink-0" aria-hidden="true">✓</span>{item}
                 </li>
               ))}
             </ul>
@@ -367,7 +369,7 @@ export default async function ProductPage({ params }: Props) {
             <ul className="space-y-2.5">
               {['25+ years team expertise', 'GPCB CCA certified facility', 'ZLD & environment compliant', 'PLC-controlled production', 'In-house QC lab (Shimadzu GC)', 'IEC-certified global export'].map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-[0.73rem] sm:text-[0.75rem] text-text-muted">
-                  <span className="text-gold mt-0.5 shrink-0">—</span>{item}
+                  <span className="text-gold mt-0.5 shrink-0" aria-hidden="true">—</span>{item}
                 </li>
               ))}
             </ul>
@@ -383,12 +385,12 @@ export default async function ProductPage({ params }: Props) {
             <Link key={p.id} href={`/products/${p.id}`}
                   className="bg-warm-white px-5 sm:px-6 py-6 sm:py-7 group hover:bg-cream transition-colors">
               <p className="text-[0.58rem] sm:text-[0.6rem] tracking-[0.14em] uppercase text-silver-dark mb-2">CAS {p.cas}</p>
-              <h3 className="font-display text-[1.1rem] sm:text-[1.2rem] font-medium text-dark mb-2 group-hover:text-gold transition-colors">
+              <h3 className="font-display text-[1.1rem] sm:text-[1.2rem] font-medium text-dark mb-2 group-hover:text-dark transition-colors">
                 {p.name}
               </h3>
               <p className="text-[0.73rem] sm:text-[0.75rem] text-text-muted line-clamp-2 mb-4">{p.description}</p>
               <span className="text-[0.62rem] sm:text-[0.65rem] tracking-[0.12em] uppercase text-charcoal
-                               group-hover:text-gold transition-colors after:content-['_→']">
+                               group-hover:text-dark transition-colors after:content-['_→']">
                 View Product
               </span>
             </Link>
@@ -403,9 +405,9 @@ export default async function ProductPage({ params }: Props) {
           © {new Date().getFullYear()} King Chemical Industries. GST: {COMPANY.gst}
         </p>
         <div className="flex gap-4 sm:gap-6">
-          <Link href="/privacy" className="text-[0.65rem] sm:text-[0.68rem] text-silver-dark hover:text-gold transition-colors">Privacy Policy</Link>
-          <Link href="/terms"   className="text-[0.65rem] sm:text-[0.68rem] text-silver-dark hover:text-gold transition-colors">Terms</Link>
-          <Link href="/#contact" className="text-[0.65rem] sm:text-[0.68rem] text-silver-dark hover:text-gold transition-colors">Contact</Link>
+          <Link href="/privacy" className="text-[0.65rem] sm:text-[0.68rem] text-silver-dark hover:text-cream transition-colors">Privacy Policy</Link>
+          <Link href="/terms"   className="text-[0.65rem] sm:text-[0.68rem] text-silver-dark hover:text-cream transition-colors">Terms</Link>
+          <Link href="/#contact" className="text-[0.65rem] sm:text-[0.68rem] text-silver-dark hover:text-cream transition-colors">Contact</Link>
         </div>
       </div>
     </div>

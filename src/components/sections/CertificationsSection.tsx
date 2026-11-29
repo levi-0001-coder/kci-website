@@ -15,8 +15,9 @@ export default function CertificationsSection() {
     badges.forEach((b) => { b.style.opacity = '0'; b.style.transform = 'scale(0.7) translateY(20px)' })
 
     import('animejs').then(({ default: anime }) => {
-      const observer = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return
+      const observer = new IntersectionObserver((entries) => {
+        const entry = entries[0]
+        if (!entry?.isIntersecting) return
         observer.disconnect()
         anime({
           targets: badges, opacity: 1, scale: 1, translateY: 0,
@@ -33,7 +34,7 @@ export default function CertificationsSection() {
   }, [reduced])
 
   return (
-    <section className="bg-warm-white px-5 sm:px-8 lg:px-16 py-16 sm:py-20 lg:py-24">
+    <section id="certifications" aria-label="Certifications and regulatory compliance" className="bg-warm-white px-5 sm:px-8 lg:px-16 py-16 sm:py-20 lg:py-24">
       <ScrollReveal className="text-center mb-10 sm:mb-14">
         <p className="section-tag justify-center mb-4 sm:mb-5">Regulatory Compliance</p>
         <h2 className="font-display text-[2rem] sm:text-[2.4rem] lg:text-[2.8rem] font-light
@@ -59,7 +60,7 @@ export default function CertificationsSection() {
               </svg>
               <div className="absolute inset-0 flex items-center justify-center
                               font-display text-[0.72rem] sm:text-[0.82rem] font-medium
-                              text-charcoal group-hover:text-gold transition-colors">
+                              text-charcoal group-hover:text-dark transition-colors">
                 {cert.code}
               </div>
             </div>

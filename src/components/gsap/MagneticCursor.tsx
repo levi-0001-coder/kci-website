@@ -66,7 +66,7 @@ export default function MagneticCursor() {
       animId = requestAnimationFrame(lerp)
       ringX += (mouseX - ringX) * 0.12
       ringY += (mouseY - ringY) * 0.12
-      ring.style.transform = `translate(${ringX - 16}px, ${ringY - 16}px)`
+      if (ring) ring.style.transform = `translate(${ringX - 16}px, ${ringY - 16}px)`
     }
     lerp()
     document.body.style.cursor = 'none'

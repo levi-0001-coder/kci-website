@@ -11,7 +11,7 @@ export default function TermsPage() {
   return (
     <div className="min-h-screen bg-warm-white">
       <div className="bg-dark px-8 lg:px-16 py-16">
-        <Link href="/" className="font-display text-[1rem] text-gold tracking-[0.1em] uppercase mb-6 block">
+        <Link href="/" className="font-display text-[1rem] text-cream tracking-[0.1em] uppercase mb-6 block">
           ← King Chemical Industries
         </Link>
         <h1 className="font-display text-[2.8rem] font-light text-cream leading-tight">

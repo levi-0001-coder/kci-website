@@ -1,21 +1,11 @@
 import type { Metadata } from 'next'
-import { Jost, Cormorant_Garamond } from 'next/font/google'
+// TEMP-STUB-FOR-VERIFICATION
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import '@/styles/globals.css'
 import { COMPANY } from '@/lib/data'
 
-const jost = Jost({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-jost',
-  display: 'swap',
-})
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-cormorant',
-  display: 'swap',
-})
+const jost = { variable: '--font-jost', className: '' }
+const cormorant = { variable: '--font-cormorant', className: '' }
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://www.kingchemicalindustries.com'
 
@@ -88,8 +78,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     description:   'GPCB-certified manufacturer specialised in Hydrogenation and Distillation of fine chemicals, pharmaceutical intermediates, and aromatic amines.',
     address: {
       '@type':           'PostalAddress',
-      streetAddress:     '827/3, Jhagadia GIDC, Fulwadi',
-      addressLocality:   'Fulwadi',
+      streetAddress:     'Plot No. 827/3, GIDC Estate, Jhagadia',
+      addressLocality:   'Bharuch',
       addressRegion:     'Gujarat',
       postalCode:        '393110',
       addressCountry:    'IN',
@@ -129,8 +119,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     openingHours:     'Mo-Sa 09:00-18:00',
     address: {
       '@type':         'PostalAddress',
-      streetAddress:   '827/3, Jhagadia GIDC, Fulwadi',
-      addressLocality: 'Fulwadi',
+      streetAddress:   'Plot No. 827/3, GIDC Estate, Jhagadia',
+      addressLocality: 'Bharuch',
       addressRegion:   'Gujarat',
       postalCode:      '393110',
       addressCountry:  'IN',
@@ -180,7 +170,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {
         '@type':          'Question',
         name:             'Where is King Chemical Industries located?',
-        acceptedAnswer:   { '@type': 'Answer', text: 'Our manufacturing facility is at 827/3, Jhagadia GIDC, Fulwadi, Gujarat 393110, India.' },
+        acceptedAnswer:   { '@type': 'Answer', text: 'Our manufacturing facility is at Plot No. 827/3, GIDC Estate, Jhagadia, Dist. Bharuch, Gujarat 393110, India.' },
       },
       {
         '@type':          'Question',
@@ -202,12 +192,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        {/* Viewport & theme */}
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#1a1a18" />
+        <meta name="color-scheme" content="light" />
+
+        {/* Icons */}
+        <link rel="icon"             href="/favicon.ico" sizes="any" />
+        <link rel="icon"             href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        {/* Preconnect to Google Fonts for faster load */}
+        <link rel="manifest"         href="/site.webmanifest" />
+
+        {/* Resource hints */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+
+        {/* NOTE: Add hero-refinery.png to /public/ then uncomment this preload:
+        <link rel="preload" as="image" href="/hero-refinery.png" fetchPriority="high" />
+        */}
 
         {/* Google Analytics GA4 */}
         {process.env.NEXT_PUBLIC_GA_ID && (
@@ -227,7 +230,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <script defer data-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN} src="https://plausible.io/js/script.js" />
         )}
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Vercel Speed Insights — tracks LCP, FID, CLS per route (free tier) */}
+        <SpeedInsights />
+      </body>
     </html>
   )
 }

@@ -46,14 +46,16 @@ export default function AboutShader() {
         scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material))
 
         const ro = new ResizeObserver((entries) => {
-          const { width, height } = entries[0].contentRect
+          const entry0 = entries[0]
+        if (!entry0) return
+        const { width, height } = entry0.contentRect
           if (width && height) renderer.setSize(width, height)
         })
         ro.observe(canvas.parentElement ?? canvas)
 
         function animate() {
           animId = requestAnimationFrame(animate)
-          material.uniforms.uTime.value += 0.01
+          if (material.uniforms['uTime']) material.uniforms['uTime'].value += 0.01
           renderer.render(scene, camera)
         }
         animate()
@@ -63,7 +65,9 @@ export default function AboutShader() {
     }
 
     const ro = new ResizeObserver((entries) => {
-      const { width, height } = entries[0].contentRect
+      const entry0 = entries[0]
+        if (!entry0) return
+        const { width, height } = entry0.contentRect
       if (width === 0 || height === 0) return
       ro.disconnect()
       init(width, height)

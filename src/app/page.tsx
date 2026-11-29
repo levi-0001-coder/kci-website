@@ -12,12 +12,13 @@ import GrainOverlay          from '@/components/ui/GrainOverlay'
 import SmoothScroll          from '@/components/layout/SmoothScroll'
 import { getProducts }       from '@/lib/db/products'
 
-const MagneticCursor    = dynamic(() => import('@/components/gsap/MagneticCursor'),    { ssr: false })
-const PageTransition    = dynamic(() => import('@/components/gsap/PageTransition'),    { ssr: false })
-const ScrollProgressBar = dynamic(() => import('@/components/ui/ScrollProgressBar'),   { ssr: false })
+// Client-only interactive enhancements — load after paint
+const MagneticCursor    = dynamic(() => import('@/components/gsap/MagneticCursor'),  { ssr: false })
+const PageTransition    = dynamic(() => import('@/components/gsap/PageTransition'),  { ssr: false })
+const ScrollProgressBar = dynamic(() => import('@/components/ui/ScrollProgressBar'), { ssr: false })
 
 export default async function HomePage() {
-  // Fetches from Supabase; falls back to static data if not configured
+  // Fetches from Supabase; gracefully falls back to static data if not configured
   const products = await getProducts()
 
   return (
@@ -27,7 +28,9 @@ export default async function HomePage() {
       <ScrollProgressBar />
       <GrainOverlay />
       <Navbar />
-      <main>
+
+      {/* id="main-content" is the skip-link target from Navbar */}
+      <main id="main-content" tabIndex={-1}>
         <HeroSection />
         <AboutSection />
         <ProductsSection products={products} />
@@ -35,6 +38,7 @@ export default async function HomePage() {
         <CertificationsSection />
         <ContactSection />
       </main>
+
       <Footer />
       <WhatsAppButton />
     </SmoothScroll>

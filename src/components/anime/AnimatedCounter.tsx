@@ -15,7 +15,7 @@ export default function AnimatedCounter({ value, className, duration = 1800 }: A
 
   // Parse numeric part + suffix
   const numMatch = value.match(/^(\d+)(.*)$/)
-  const target   = numMatch ? parseInt(numMatch[1], 10) : 0
+  const target   = numMatch?.[1] ? parseInt(numMatch[1], 10) : 0
   const suffix   = numMatch ? numMatch[2] : value
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function AnimatedCounter({ value, className, duration = 1800 }: A
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return
+        if (!entry?.isIntersecting) return
         observer.disconnect()
 
         import('animejs').then(({ default: anime }) => {

@@ -13,6 +13,11 @@ interface ScrollRevealProps {
   once?: boolean
 }
 
+// Fail-safe: if the animation library fails or is slow to load (network
+// hiccup, blocked script, chunk-load error), force this element visible
+// rather than leaving content permanently hidden behind opacity: 0.
+const REVEAL_FAILSAFE_MS = 2500
+
 export default function ScrollReveal({
   children,
   className,
@@ -30,29 +35,49 @@ export default function ScrollReveal({
     const el = ref.current
     if (!el) return
 
-    import('gsap').then(({ gsap }) => {
-      import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
-        gsap.registerPlugin(ScrollTrigger)
+    let cancelled = false
+    const failsafe = window.setTimeout(() => {
+      if (!cancelled) el.style.opacity = '1'
+    }, REVEAL_FAILSAFE_MS)
 
-        gsap.fromTo(
-          el,
-          { y, opacity: 0 },
-          {
-            y:       0,
-            opacity: 1,
-            duration,
-            delay,
-            ease:    'power3.out',
-            scrollTrigger: {
-              trigger: el,
-              start:   'top 88%',
-              once,
-            },
-          }
-        )
+    import('gsap')
+      .then(({ gsap }) =>
+        import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
+          if (cancelled) return
+          gsap.registerPlugin(ScrollTrigger)
+
+          gsap.fromTo(
+            el,
+            { y, opacity: 0 },
+            {
+              y:       0,
+              opacity: 1,
+              duration,
+              delay,
+              ease:    'power3.out',
+              scrollTrigger: {
+                trigger: el,
+                start:   'top 88%',
+                once,
+              },
+            }
+          )
+          window.clearTimeout(failsafe)
+          setReady(true)
+        })
+      )
+      .catch(() => {
+        // gsap (or ScrollTrigger) failed to load — reveal immediately
+        // instead of leaving this section permanently invisible.
+        window.clearTimeout(failsafe)
+        if (!cancelled) el.style.opacity = '1'
         setReady(true)
       })
-    })
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(failsafe)
+    }
   }, [delay, duration, once, reduced, y])
 
   return (

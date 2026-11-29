@@ -18,25 +18,42 @@ export default function PageTransition() {
     const logo    = logoRef.current
     if (!curtain || !logo) return
 
-    import('gsap').then(({ gsap }) => {
-      const tl = gsap.timeline()
+    // Fail-safe: this curtain sits at z-[9999] over the entire viewport.
+    // If gsap fails or is slow to load, never let it block the site
+    // indefinitely — force it away after a bounded wait.
+    const failsafe = window.setTimeout(() => {
+      curtain.style.display = 'none'
+    }, 3500)
 
-      // Logo fades in
-      tl.fromTo(logo,
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }
-      )
-      // Hold
-      .to(logo, { opacity: 0, y: -12, duration: 0.4, ease: 'power3.in' }, '+=0.5')
-      // Curtain wipes up
-      .to(curtain, {
-        yPercent: -100,
-        duration: 0.8,
-        ease: 'power4.inOut',
-      }, '-=0.1')
-      // Remove from DOM after animation
-      .call(() => { curtain.style.display = 'none' })
-    })
+    import('gsap')
+      .then(({ gsap }) => {
+        const tl = gsap.timeline({
+          onComplete: () => window.clearTimeout(failsafe),
+        })
+
+        // Logo fades in
+        tl.fromTo(logo,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }
+        )
+        // Hold
+        .to(logo, { opacity: 0, y: -12, duration: 0.4, ease: 'power3.in' }, '+=0.5')
+        // Curtain wipes up
+        .to(curtain, {
+          yPercent: -100,
+          duration: 0.8,
+          ease: 'power4.inOut',
+        }, '-=0.1')
+        // Remove from DOM after animation
+        .call(() => { curtain.style.display = 'none' })
+      })
+      .catch(() => {
+        // gsap failed to load — don't leave the whole site hidden.
+        window.clearTimeout(failsafe)
+        curtain.style.display = 'none'
+      })
+
+    return () => window.clearTimeout(failsafe)
   }, [reduced])
 
   if (reduced) return null
@@ -60,7 +77,7 @@ export default function PageTransition() {
         <p className="font-display text-[1.1rem] xs:text-[1.25rem] sm:text-[1.4rem]
                        font-light tracking-[0.14em] sm:tracking-[0.18em] uppercase text-cream
                        leading-snug">
-          King <span className="text-gold italic">Chemical</span> Industries
+          King <span className="text-gold-light italic">Chemical</span> Industries
         </p>
         <p className="text-[0.55rem] sm:text-[0.6rem] tracking-[0.22em] sm:tracking-[0.28em]
                        uppercase text-silver-dark text-center mt-2 sm:mt-3">

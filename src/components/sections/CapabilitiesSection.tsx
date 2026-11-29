@@ -82,7 +82,7 @@ export default function CapabilitiesSection() {
             {CAPABILITIES.map((cap) => (
               <li key={cap.id} className="flex gap-4 sm:gap-6 py-5 sm:py-6
                                           border-b border-white/[0.07] last:border-b-0">
-                <span className="font-display text-[0.95rem] sm:text-[1.05rem] text-gold
+                <span className="font-display text-[0.95rem] sm:text-[1.05rem] text-cream
                                   min-w-[28px] sm:min-w-[32px] mt-0.5">
                   {cap.number}
                 </span>
@@ -106,7 +106,7 @@ export default function CapabilitiesSection() {
         {/* Facility Equipment */}
         <div className="border-t border-white/[0.06] pt-10 sm:pt-14">
           <ScrollReveal>
-            <p className="text-[0.62rem] sm:text-[0.65rem] tracking-[0.22em] uppercase text-gold mb-6 sm:mb-8">
+            <p className="text-[0.62rem] sm:text-[0.65rem] tracking-[0.22em] uppercase text-silver-dark mb-6 sm:mb-8">
               Facility Equipment
             </p>
           </ScrollReveal>
@@ -128,7 +128,7 @@ export default function CapabilitiesSection() {
                   {section.items.map((item) => (
                     <li key={item} className="text-[0.72rem] sm:text-[0.75rem] text-silver-dark
                                               leading-relaxed flex gap-2">
-                      <span className="text-gold mt-0.5 shrink-0">—</span>
+                      <span className="text-gold mt-0.5 shrink-0" aria-hidden="true">—</span>
                       {item}
                     </li>
                   ))}

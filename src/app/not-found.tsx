@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <div className="min-h-screen bg-cream flex flex-col items-center justify-center
                     px-8 text-center">
-      <p className="text-[0.68rem] tracking-[0.22em] uppercase text-gold font-medium mb-4">
+      <p className="text-[0.68rem] tracking-[0.22em] uppercase text-dark font-medium mb-4">
         404 — Page Not Found
       </p>
       <h1 className="font-display text-[5rem] font-light text-dark leading-none mb-4">

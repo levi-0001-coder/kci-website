@@ -62,12 +62,14 @@ export default function HeroParticles() {
 
         function rebuildLines() {
           linePositions.length = 0
-          const pos = geo.attributes.position.array as Float32Array
+          const posAttr = geo.attributes['position']
+          if (!posAttr) return
+          const pos = posAttr.array as Float32Array
           for (let i = 0; i < NODE_COUNT; i++) {
             for (let j = i + 1; j < NODE_COUNT; j++) {
-              const dx = pos[i*3] - pos[j*3], dy = pos[i*3+1] - pos[j*3+1], dz = pos[i*3+2] - pos[j*3+2]
+              const dx = pos[i*3]! - pos[j*3]!, dy = pos[i*3+1]! - pos[j*3+1]!, dz = pos[i*3+2]! - pos[j*3+2]!
               if (Math.sqrt(dx*dx + dy*dy + dz*dz) < MAX_DIST) {
-                linePositions.push(pos[i*3], pos[i*3+1], pos[i*3+2], pos[j*3], pos[j*3+1], pos[j*3+2])
+                linePositions.push(pos[i*3]!, pos[i*3+1]!, pos[i*3+2]!, pos[j*3]!, pos[j*3+1]!, pos[j*3+2]!)
               }
             }
           }
@@ -84,18 +86,21 @@ export default function HeroParticles() {
         function animate() {
           animId = requestAnimationFrame(animate)
           frame++
-          const posArr = geo.attributes.position.array as Float32Array
+          const posAttr2 = geo.attributes['position']
+          if (!posAttr2) return
+          const posArr = posAttr2.array as Float32Array
 
           for (let i = 0; i < NODE_COUNT; i++) {
-            nodeData[i].x += nodeData[i].vx
-            nodeData[i].y += nodeData[i].vy
-            nodeData[i].z += nodeData[i].vz
-            if (Math.abs(nodeData[i].x) > 25) nodeData[i].vx *= -1
-            if (Math.abs(nodeData[i].y) > 15) nodeData[i].vy *= -1
-            if (Math.abs(nodeData[i].z) > 10) nodeData[i].vz *= -1
-            posArr[i*3] = nodeData[i].x; posArr[i*3+1] = nodeData[i].y; posArr[i*3+2] = nodeData[i].z
+            nodeData[i]!.x += nodeData[i]!.vx
+            nodeData[i]!.y += nodeData[i]!.vy
+            nodeData[i]!.z += nodeData[i]!.vz
+            if (Math.abs(nodeData[i]!.x) > 25) nodeData[i]!.vx *= -1
+            if (Math.abs(nodeData[i]!.y) > 15) nodeData[i]!.vy *= -1
+            if (Math.abs(nodeData[i]!.z) > 10) nodeData[i]!.vz *= -1
+            posArr[i*3] = nodeData[i]!.x; posArr[i*3+1] = nodeData[i]!.y; posArr[i*3+2] = nodeData[i]!.z
           }
-          geo.attributes.position.needsUpdate = true
+          const posAttr3 = geo.attributes['position']
+          if (posAttr3) posAttr3.needsUpdate = true
 
           const lineRebuildEvery = isMobile ? 6 : 3
           if (frame % lineRebuildEvery === 0) {
@@ -125,7 +130,9 @@ export default function HeroParticles() {
 
     // Use ResizeObserver to get real dimensions after paint
     const ro = new ResizeObserver((entries) => {
-      const { width, height } = entries[0].contentRect
+      const entry0 = entries[0]
+        if (!entry0) return
+        const { width, height } = entry0.contentRect
       if (width === 0 || height === 0) return
       ro.disconnect()
       init(width, height)

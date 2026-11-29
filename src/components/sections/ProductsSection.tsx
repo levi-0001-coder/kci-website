@@ -58,11 +58,11 @@ export default function ProductsSection({ products }: Props) {
           <div className="bg-dark text-cream px-4 sm:px-6 py-4 flex flex-col sm:flex-row
                           sm:items-center sm:justify-between gap-3 mb-6 sm:mb-8">
             <p className="text-[0.82rem] sm:text-[0.88rem] font-calibri text-silver-dark">
-              <span className="text-gold font-medium">{ALL_PRODUCTS.length - 1} products</span> licensed
+              <span className="text-dark font-medium">{ALL_PRODUCTS.length - 1} products</span> licensed
               under GPCB CCA No. AWH-146728 — capacity 1,330.1 MT/Month
             </p>
             <a href="#contact"
-               className="text-[0.65rem] sm:text-[0.68rem] tracking-[0.14em] uppercase text-gold
+               className="text-[0.65rem] sm:text-[0.68rem] tracking-[0.14em] uppercase text-dark
                           border border-gold/40 px-4 py-2 hover:bg-gold/10 transition-colors shrink-0 self-start sm:self-auto">
               Enquire
             </a>
@@ -85,9 +85,7 @@ export default function ProductsSection({ products }: Props) {
           y={30}
         >
           {products.map((product) => (
-            <div key={product.id}
-                 className="product-tilt"
-                 style={{ transformStyle: 'preserve-3d' }}>
+            <div key={product.id}>
               <CardShine className="h-full">
                 <ProductCard product={product} />
               </CardShine>
@@ -100,7 +98,7 @@ export default function ProductsSection({ products }: Props) {
           <details className="border border-beige-mid bg-warm-white">
             <summary className="flex items-center justify-between px-4 sm:px-6 py-4 cursor-pointer
                                 text-[0.72rem] sm:text-[0.75rem] tracking-[0.14em] uppercase
-                                text-charcoal font-medium hover:text-gold transition-colors list-none">
+                                text-charcoal font-medium hover:text-dark transition-colors list-none">
               <span>All 41 GPCB Licensed Products</span>
               <span className="text-silver-dark">↓</span>
             </summary>
@@ -115,7 +113,7 @@ export default function ProductsSection({ products }: Props) {
                     <span className="text-[0.62rem] sm:text-[0.65rem] text-silver-dark shrink-0 mt-[1px]">
                       {String(i + 1).padStart(2, '0')}.
                     </span>
-                    <span className="text-[0.68rem] sm:text-[0.72rem] text-text-muted group-hover:text-gold transition-colors leading-snug">
+                    <span className="text-[0.68rem] sm:text-[0.72rem] text-text-muted group-hover:text-charcoal transition-colors leading-snug">
                       {product.name}
                     </span>
                   </Link>

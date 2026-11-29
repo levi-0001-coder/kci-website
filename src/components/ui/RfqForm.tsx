@@ -1,175 +1,245 @@
 'use client'
 
-import { useState } from 'react'
-import type { RfqFormData } from '@/types'
-import { PRODUCT_OPTIONS, COMPANY } from '@/lib/data'
-import { cn } from '@/lib/utils'
+import { useState, useRef } from 'react'
+import { PRODUCT_OPTIONS } from '@/lib/data'
+import ScrollReveal from '@/components/gsap/ScrollReveal'
 
-const INITIAL: RfqFormData = {
-  name: '', company: '', email: '', country: '',
-  product: '', quantity: '', message: '',
+type FormState = 'idle' | 'submitting' | 'success' | 'error'
+
+interface Field {
+  name:        string
+  label:       string
+  type:        'text' | 'email' | 'select' | 'textarea'
+  required?:   boolean
+  placeholder?: string
+  maxLength?:   number
+  options?:    readonly string[]
+  span?:       'full' | 'half'
 }
 
+const FIELDS: Field[] = [
+  { name: 'name',     label: 'Full Name',    type: 'text',  required: true,  placeholder: 'Dr. Arjun Mehta',        maxLength: 120, span: 'half' },
+  { name: 'company',  label: 'Company',      type: 'text',  required: true,  placeholder: 'ABC Chemicals Pvt. Ltd', maxLength: 200, span: 'half' },
+  { name: 'email',    label: 'Email',        type: 'email', required: true,  placeholder: 'you@company.com',        maxLength: 254, span: 'half' },
+  { name: 'country',  label: 'Country',      type: 'text',  required: false, placeholder: 'India',                  maxLength: 100, span: 'half' },
+  { name: 'product',  label: 'Product',      type: 'select',required: true,  options: PRODUCT_OPTIONS,               span: 'full' },
+  { name: 'quantity', label: 'Quantity / Volume', type: 'text', required: false, placeholder: '500 kg / month',     maxLength: 120, span: 'full' },
+  { name: 'message',  label: 'Message',      type: 'textarea', required: false, placeholder: 'Grade required, delivery timeline, additional specifications…', maxLength: 2000, span: 'full' },
+]
+
+const inputBase = `
+  w-full bg-transparent border-0 border-b border-beige-mid px-0 py-2.5
+  text-[0.88rem] font-calibri text-dark placeholder:text-silver-dark
+  focus:outline-none focus:border-charcoal transition-colors duration-200
+  appearance-none
+`.replace(/\n/g, ' ').trim()
+
 export default function RfqForm() {
-  const [form,   setForm]   = useState<RfqFormData>(INITIAL)
-  const [errors, setErrors] = useState<Partial<RfqFormData>>({})
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const [state, setState]   = useState<FormState>('idle')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const formRef             = useRef<HTMLFormElement>(null)
 
-  const validate = () => {
-    const e: Partial<RfqFormData> = {}
-    if (!form.name.trim())    e.name    = 'Required'
-    if (!form.email.trim())   e.email   = 'Required'
-    else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'Invalid email'
-    if (!form.company.trim()) e.company = 'Required'
-    if (!form.product)        e.product = 'Please select a product'
-    setErrors(e)
-    return Object.keys(e).length === 0
+  const validate = (data: FormData): Record<string, string> => {
+    const errs: Record<string, string> = {}
+    if (!String(data.get('name') ?? '').trim())    errs.name    = 'Name is required'
+    if (!String(data.get('company') ?? '').trim()) errs.company = 'Company is required'
+    const email = String(data.get('email') ?? '').trim()
+    if (!email)                                    errs.email   = 'Email is required'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = 'Enter a valid email'
+    const product = String(data.get('product') ?? '')
+    if (!product || product === 'Select a product') errs.product = 'Please select a product'
+    return errs
   }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
-    setForm(p => ({ ...p, [name]: value }))
-    if (errors[name as keyof RfqFormData]) setErrors(p => ({ ...p, [name]: undefined }))
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!validate()) return
-    setStatus('loading')
+    const form = formRef.current
+    if (!form) return
+
+    // Honeypot check — bots fill hidden fields
+    const honeypot = form.querySelector<HTMLInputElement>('[name="_trap"]')
+    if (honeypot?.value) return // silent drop
+
+    const data = new FormData(form)
+    const fieldErrors = validate(data)
+    if (Object.keys(fieldErrors).length > 0) {
+      setErrors(fieldErrors)
+      // Focus first errored field
+      const first = form.querySelector<HTMLElement>(`[name="${Object.keys(fieldErrors)[0]}"]`)
+      first?.focus()
+      return
+    }
+
+    setErrors({})
+    setState('submitting')
+
     try {
       const res = await fetch('/api/rfq', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(Object.fromEntries(data)),
       })
-      if (!res.ok) throw new Error()
-      setStatus('success')
+      if (res.ok) {
+        setState('success')
+        form.reset()
+      } else {
+        const json = await res.json().catch(() => ({}))
+        setState('error')
+        if (json.error) setErrors({ _form: json.error })
+      }
     } catch {
-      setStatus('error')
+      setState('error')
     }
   }
 
-  if (status === 'success') {
+  if (state === 'success') {
     return (
-      <div className="bg-warm-white border border-silver/20 p-8 sm:p-10 flex flex-col
-                      items-center justify-center text-center min-h-[320px] sm:min-h-[400px]">
-        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-gold flex items-center
-                        justify-center text-gold font-display text-lg sm:text-xl mb-4 sm:mb-5">✓</div>
-        <h4 className="font-display text-xl sm:text-2xl font-light text-dark mb-3">Enquiry Received</h4>
-        <p className="text-[0.88rem] sm:text-[0.92rem] font-calibri text-text-muted max-w-xs leading-relaxed mb-2">
-          Our team will respond to <strong>{form.email}</strong> within one business day.
-        </p>
-        <p className="text-[0.72rem] sm:text-[0.75rem] text-silver-dark mb-7">
-          Urgent? WhatsApp {COMPANY.phone}
-        </p>
-        <button onClick={() => { setForm(INITIAL); setStatus('idle') }} className="btn-outline text-[0.7rem]">
-          New Enquiry
-        </button>
-      </div>
+      <ScrollReveal>
+        <div
+          className="border border-beige-mid bg-cream/60 p-8 sm:p-12 text-center"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="w-10 h-10 rounded-full border border-gold flex items-center justify-center mx-auto mb-5">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M3 9l4.5 4.5L15 5" stroke="#809A6D" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </div>
+          <p className="font-display text-[1.4rem] font-light text-dark mb-2">Enquiry Received</p>
+          <p className="text-[0.85rem] font-calibri text-text-muted leading-relaxed max-w-sm mx-auto">
+            Our technical team will respond within one business day. Check your inbox for a confirmation.
+          </p>
+          <button
+            onClick={() => setState('idle')}
+            className="btn-ghost mt-6 text-[0.72rem]"
+          >
+            Submit another enquiry
+          </button>
+        </div>
+      </ScrollReveal>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate
-          className="bg-warm-white border border-silver/20 p-5 sm:p-8 lg:p-10">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      noValidate
+      aria-label="Request for Quotation"
+      className="space-y-0"
+    >
+      {/* Honeypot — hidden from real users, bots fill it */}
+      <input
+        name="_trap"
+        type="text"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute opacity-0 pointer-events-none h-0 w-0 overflow-hidden"
+      />
 
-      {/* Name + Company */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-3 sm:mb-4">
-        <Field label="Full Name *"  name="name"    type="text"  placeholder="Your name"       value={form.name}    onChange={handleChange} error={errors.name} />
-        <Field label="Company *"    name="company" type="text"  placeholder="Organisation"    value={form.company} onChange={handleChange} error={errors.company} />
+      <p className="section-tag mb-6 sm:mb-8">Request a Quote</p>
+      <h3 className="font-display text-[1.5rem] sm:text-[1.8rem] font-light text-dark mb-8 sm:mb-10">
+        Technical Enquiry Form
+      </h3>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-7">
+        {FIELDS.map((field) => (
+          <div
+            key={field.name}
+            className={field.span === 'full' ? 'sm:col-span-2' : ''}
+          >
+            <label
+              htmlFor={`rfq-${field.name}`}
+              className="block text-[0.6rem] tracking-[0.18em] uppercase text-silver-dark mb-2 font-medium"
+            >
+              {field.label}
+              {field.required && <span className="text-dark/70 ml-1" aria-label="required">*</span>}
+            </label>
+
+            {field.type === 'select' ? (
+              <select
+                id={`rfq-${field.name}`}
+                name={field.name}
+                className={`${inputBase} cursor-pointer`}
+                aria-required={field.required}
+                aria-invalid={!!errors[field.name]}
+                aria-describedby={errors[field.name] ? `rfq-${field.name}-error` : undefined}
+              >
+                {field.options?.map((opt) => (
+                  <option key={opt} value={opt === 'Select a product' ? '' : opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            ) : field.type === 'textarea' ? (
+              <textarea
+                id={`rfq-${field.name}`}
+                name={field.name}
+                rows={4}
+                placeholder={field.placeholder}
+                maxLength={field.maxLength}
+                className={`${inputBase} resize-none`}
+                aria-required={field.required}
+                aria-invalid={!!errors[field.name]}
+                aria-describedby={errors[field.name] ? `rfq-${field.name}-error` : undefined}
+              />
+            ) : (
+              <input
+                id={`rfq-${field.name}`}
+                type={field.type}
+                name={field.name}
+                placeholder={field.placeholder}
+                maxLength={field.maxLength}
+                autoComplete={field.type === 'email' ? 'email' : field.name === 'name' ? 'name' : field.name === 'company' ? 'organization' : 'off'}
+                className={inputBase}
+                aria-required={field.required}
+                aria-invalid={!!errors[field.name]}
+                aria-describedby={errors[field.name] ? `rfq-${field.name}-error` : undefined}
+              />
+            )}
+
+            {errors[field.name] && (
+              <p
+                id={`rfq-${field.name}-error`}
+                role="alert"
+                className="text-[0.68rem] text-red-600 mt-1.5 font-calibri"
+              >
+                {errors[field.name]}
+              </p>
+            )}
+          </div>
+        ))}
       </div>
 
-      {/* Email + Country */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-3 sm:mb-4">
-        <Field label="Email *"   name="email"   type="email" placeholder="you@company.com"  value={form.email}   onChange={handleChange} error={errors.email} />
-        <Field label="Country"   name="country" type="text"  placeholder="Country"          value={form.country} onChange={handleChange} />
-      </div>
-
-      {/* Product */}
-      <div className="mb-3 sm:mb-4">
-        <label className="block text-[0.65rem] sm:text-[0.68rem] font-calibri tracking-[0.16em] uppercase
-                           text-silver-dark font-semibold mb-1.5">
-          Product *
-        </label>
-        <select name="product" value={form.product} onChange={handleChange}
-                className={cn(
-                  'w-full border bg-cream px-3 sm:px-3.5 py-2.5 font-calibri text-[0.88rem] sm:text-[0.9rem]',
-                  'text-dark font-light outline-none focus:border-gold transition-colors',
-                  errors.product ? 'border-red-400' : 'border-beige-mid'
-                )}>
-          {PRODUCT_OPTIONS.map(opt => (
-            <option key={opt} value={opt === 'Select a product' ? '' : opt}>{opt}</option>
-          ))}
-        </select>
-        {errors.product && <p className="text-[0.65rem] font-calibri text-red-500 mt-1">{errors.product}</p>}
-      </div>
-
-      {/* Quantity */}
-      <div className="mb-3 sm:mb-4">
-        <label className="block text-[0.65rem] sm:text-[0.68rem] font-calibri tracking-[0.16em] uppercase
-                           text-silver-dark font-semibold mb-1.5">
-          Quantity Required
-        </label>
-        <input type="text" name="quantity" value={form.quantity} onChange={handleChange}
-               placeholder="e.g. 500 kg/month or 5 MT trial batch"
-               className="w-full border border-beige-mid bg-cream px-3 sm:px-3.5 py-2.5 font-calibri
-                          text-[0.88rem] sm:text-[0.9rem] text-dark font-light outline-none
-                          focus:border-gold transition-colors placeholder:text-silver-dark" />
-      </div>
-
-      {/* Message */}
-      <div className="mb-5 sm:mb-6">
-        <label className="block text-[0.65rem] sm:text-[0.68rem] font-calibri tracking-[0.16em] uppercase
-                           text-silver-dark font-semibold mb-1.5">
-          Technical Requirements
-        </label>
-        <textarea name="message" value={form.message} onChange={handleChange} rows={3}
-                  placeholder="Grade, purity, packaging, delivery timeline…"
-                  className="w-full border border-beige-mid bg-cream px-3 sm:px-3.5 py-2.5 font-calibri
-                             text-[0.88rem] sm:text-[0.9rem] text-dark font-light outline-none
-                             focus:border-gold transition-colors resize-none placeholder:text-silver-dark" />
-      </div>
-
-      {status === 'error' && (
-        <p className="text-[0.72rem] sm:text-[0.75rem] text-red-500 mb-4">
-          Something went wrong. Email us at {COMPANY.email}
+      {/* Form-level error */}
+      {(state === 'error' || errors._form) && (
+        <p role="alert" className="text-[0.78rem] text-red-600 font-calibri mt-4 pt-4 border-t border-red-100">
+          {errors._form ?? 'Something went wrong. Please email us directly at kcioffice@gmail.com'}
         </p>
       )}
 
-      <button type="submit" disabled={status === 'loading'}
-              className={cn(
-                'w-full py-3 sm:py-3.5 font-sans text-[0.68rem] sm:text-[0.7rem] tracking-[0.18em]',
-                'uppercase font-medium bg-dark text-warm-white transition-colors',
-                status === 'loading' ? 'opacity-60 cursor-not-allowed' : 'hover:bg-charcoal'
-              )}>
-        {status === 'loading' ? 'Submitting…' : 'Submit Enquiry'}
-      </button>
-
-      <p className="text-[0.68rem] sm:text-[0.72rem] font-calibri text-silver-dark text-center mt-3 sm:mt-4">
-        All enquiries treated with strict confidentiality.
-      </p>
+      <div className="pt-8 sm:pt-10 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <button
+          type="submit"
+          disabled={state === 'submitting'}
+          className="btn-primary disabled:opacity-60 disabled:cursor-not-allowed min-w-[180px]"
+          aria-busy={state === 'submitting'}
+        >
+          {state === 'submitting' ? (
+            <span className="flex items-center gap-2">
+              <svg className="animate-spin h-3 w-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+              </svg>
+              Sending…
+            </span>
+          ) : 'Send Enquiry'}
+        </button>
+        <p className="text-[0.68rem] font-calibri text-silver-dark leading-relaxed">
+          Strictly confidential. CoA &amp; MSDS on request.
+        </p>
+      </div>
     </form>
-  )
-}
-
-function Field({ label, name, type, placeholder, value, onChange, error }: {
-  label: string; name: string; type: string; placeholder: string
-  value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; error?: string
-}) {
-  return (
-    <div>
-      <label className="block text-[0.65rem] sm:text-[0.68rem] font-calibri tracking-[0.16em] uppercase
-                         text-silver-dark font-semibold mb-1.5">
-        {label}
-      </label>
-      <input type={type} name={name} value={value} onChange={onChange} placeholder={placeholder}
-             className={cn(
-               'w-full border bg-cream px-3 sm:px-3.5 py-2.5 font-calibri',
-               'text-[0.88rem] sm:text-[0.9rem] text-dark font-light outline-none',
-               'focus:border-gold transition-colors placeholder:text-silver-dark',
-               error ? 'border-red-400' : 'border-beige-mid'
-             )} />
-      {error && <p className="text-[0.65rem] font-calibri text-red-500 mt-1">{error}</p>}
-    </div>
   )
 }

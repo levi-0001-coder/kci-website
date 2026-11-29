@@ -5,7 +5,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion'
 
 interface SplitTextRevealProps {
   children: string
-  as?: keyof JSX.IntrinsicElements
+  as?: keyof Pick<JSX.IntrinsicElements, 'h1'|'h2'|'h3'|'h4'|'h5'|'h6'|'p'|'div'|'span'>
   className?: string
   delay?: number
   stagger?: number
@@ -20,7 +20,7 @@ export default function SplitTextReveal({
   stagger = 0.06,
   y = 40,
 }: SplitTextRevealProps) {
-  const ref     = useRef<HTMLElement>(null)
+  const ref     = useRef<HTMLHeadingElement | HTMLParagraphElement | HTMLDivElement | HTMLSpanElement>(null)
   const reduced = useReducedMotion()
 
   useEffect(() => {

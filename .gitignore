@@ -1,9 +1,12 @@
 # Dependencies
 node_modules/
+.pnp
+.pnp.js
 
 # Next.js build output
 .next/
 out/
+dist/
 
 # Environment and local configuration
 .env
@@ -32,6 +35,7 @@ credentials.*
 
 # Local tool and deployment state
 .DS_Store
+Thumbs.db
 .vercel/
 .turbo/
 .idea/
@@ -41,3 +45,5 @@ credentials.*
 coverage/
 playwright-report/
 test-results/
+*.tsbuildinfo
+next-env.d.ts
