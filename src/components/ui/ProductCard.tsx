@@ -64,7 +64,7 @@ export default function ProductCard({ product, index }: ProductCardProps) {
           transformPerspective: 1000,
           transformStyle: 'preserve-3d',
         }}
-        {...(reduced ? {} : { whileHover: { y: -5, scale: 1.012, zIndex: 2 } })}
+        {...(reduced ? {} : { whileHover: { scale: 1.012 } })}
         transition={{ type: 'spring', stiffness: 280, damping: 24, mass: 0.7 }}
         onPointerMove={handlePointerMove}
         onPointerLeave={resetTilt}
