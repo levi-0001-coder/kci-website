@@ -80,12 +80,12 @@ export default function ProductsSection({ products }: Props) {
         <StaggerReveal
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1.5px]
                      bg-beige-mid border border-beige-mid mb-8 sm:mb-10"
-          childSelector="div"
+          childSelector=".product-card-reveal"
           stagger={80}
           y={30}
         >
           {products.map((product) => (
-            <div key={product.id}>
+            <div key={product.id} className="product-card-reveal">
               <CardShine className="h-full">
                 <ProductCard product={product} />
               </CardShine>

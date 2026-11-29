@@ -45,7 +45,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       href={`/products/${product.id}`}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="group relative flex flex-col
+      className="group relative flex h-full flex-col
                  bg-warm-white border border-beige-mid
                  p-5 sm:p-6 overflow-hidden
                  hover:border-charcoal hover:shadow-[0_8px_32px_rgba(0,0,0,0.06)]
